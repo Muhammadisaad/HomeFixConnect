@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # 1. Database Service (Configured with your local credentials)
+  db:
+    image: postgres:15-alpine
+    container_name: homefix_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=startup
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=saad
+    ports:
+      - "5432:5432"
+
+  # 2. Redis Message Broker Service for Celery
+  redis:
+    image: redis:7-alpine
+    container_name: homefix_redis
+    ports:
+      - "6379:6379"
+
+  # 3. Django Web Server Application
+  web:
+    build: .
+    container_name: homefix_web
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+
+  # 4. Celery Asynchronous Worker Service
+  celery:
+    build: .
+    container_name: homefix_celery
+    command: celery -A startup worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+      - db
+
+volumes:
+  postgres_data:
