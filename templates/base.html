@@ -1,0 +1,553 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeFix Connect - Premium Marketplace</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --background: #090d16;
+            --surface: #111827;
+            --surface-card: #1f2937;
+            --text: #f9fafb;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --border-focus: #4b5563;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-top: 70px;
+            overflow-x: hidden;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 70px;
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 900;
+        }
+
+        .menu-trigger {
+            background: none; border: none; cursor: pointer;
+            display: flex; flex-direction: column; gap: 6px; padding: 8px;
+        }
+        .menu-trigger span { display: block; width: 24px; height: 2px; background-color: var(--text); border-radius: 2px; }
+        .brand-logo {
+            font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #818cf8 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Sidebar Drawer Menu --- */
+        .sidebar-drawer {
+            position: fixed; top: 0; left: -300px; width: 300px; height: 100%;
+            background-color: var(--surface); border-right: 1px solid var(--border);
+            z-index: 1100; padding: 30px 24px; box-shadow: 20px 0 40px rgba(0, 0, 0, 0.5);
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 20px;
+        }
+        .sidebar-drawer.open { left: 0; }
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .drawer-close { background: none; border: none; color: var(--text-muted); font-size: 28px; cursor: pointer; }
+        .drawer-links { display: flex; flex-direction: column; gap: 12px; }
+        .drawer-item {
+            color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 500;
+            padding: 10px 12px; border-radius: 6px; transition: all 0.2s;
+        }
+        .drawer-item:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1050; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+        /* --- Hero Main Landing View --- */
+        .main-wrapper {
+            flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; width: 100%;
+        }
+        .hero-section { text-align: center; max-width: 800px; animation: fadeIn 0.8s ease; }
+        .badge {
+            background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #818cf8; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; display: inline-block; margin-bottom: 24px;
+        }
+        .hero-title {
+            font-size: clamp(32px, 6vw, 54px); font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #9ca3af 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle { font-size: clamp(15px, 2vw, 18px); color: var(--text-muted); max-width: 580px; margin: 0 auto 36px auto; line-height: 1.6; }
+        .cta-group { display: flex; gap: 16px; justify-content: center; }
+        
+        .btn-primary, .btn-secondary {
+            display: inline-flex; align-items: center; justify-content: center; padding: 14px 32px;
+            font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; text-decoration: none;
+        }
+        .btn-primary { background-color: var(--primary); color: #ffffff; border: none; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25); }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35); }
+        .btn-secondary { background-color: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { background-color: rgba(255, 255, 255, 0.05); border-color: var(--border-focus); }
+
+        /* --- Global Modal Control Systems --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4, 7, 13, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s ease; padding: 20px;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .login-container {
+            background-color: var(--surface);
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            position: relative;
+            transform: scale(0.96);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-overlay.open .login-container { transform: scale(1); }
+        .close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-muted); font-size: 26px; cursor: pointer; }
+        .close-btn:hover { color: var(--text); }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex; background-color: rgba(0, 0, 0, 0.2); padding: 4px;
+            border-radius: 8px; margin-bottom: 24px; border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tab {
+            flex: 1; text-align: center; padding: 12px; cursor: pointer;
+            color: var(--text-muted); font-weight: 600; font-size: 14px; border-radius: 6px; transition: all 0.2s ease;
+        }
+        .tab.active { color: var(--text); background-color: var(--surface-card); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+
+        h2 { font-size: 24px; font-weight: 700; margin-bottom: 6px; text-align: center; color: #fff; }
+        .subtitle { color: var(--text-muted); text-align: center; font-size: 13px; margin-bottom: 24px; }
+
+        /* --- Flexible Responsive Inputs & Form Layouts --- */
+        form { width: 100%; display: flex; flex-direction: column; }
+        .form-group { margin-bottom: 18px; width: 100%; }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            width: 100%;
+        }
+
+        label { display: block; margin-bottom: 8px; color: #d1d5db; font-size: 13px; font-weight: 600; }
+        
+        /* Password Field Wrap Architecture */
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .password-wrapper input {
+            padding-right: 46px; /* Prevents hidden text from overlapping with our look eye vector */
+        }
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+        .password-toggle:hover { color: var(--text); }
+        .password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+        input {
+            width: 100%; padding: 12px 16px; background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+            font-size: 14px; transition: all 0.2s ease;
+        }
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); }
+
+        /* --- Account Type Selector Styling --- */
+        .radio-group { display: flex; gap: 16px; width: 100%; margin-top: 4px; }
+        .radio-label {
+            flex: 1; display: inline-flex; align-items: center; justify-content: center;
+            gap: 10px; padding: 14px; background-color: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 600; color: var(--text-muted); transition: all 0.2s ease;
+        }
+        .radio-label:hover { border-color: var(--border-focus); color: var(--text); }
+        .radio-label input[type="radio"] { width: auto; accent-color: var(--primary); }
+        .radio-label:has(input:checked) { border-color: var(--primary); background-color: var(--primary-glow); color: var(--text); }
+
+        .modal-actions { display: flex; gap: 12px; width: 100%; margin-top: 12px; }
+        .modal-actions button, form > .btn-primary { width: 100%; }
+
+        .message { margin-top: 18px; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; }
+        .message.success { background-color: rgba(16, 185, 129, 0.06); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .message.error { background-color: rgba(239, 68, 68, 0.06); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+        
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; gap: 0; }
+            .radio-group { flex-direction: column; }
+            .modal-actions { flex-direction: column-reverse; }
+            .login-container { padding: 32px 20px; }
+            .cta-group { flex-direction: column; width: 100%; padding: 0 16px; }
+            .btn-primary, .btn-secondary { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <button class="menu-trigger" onclick="toggleDrawer(true)">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    <div class="brand-logo">HomeFix Connect</div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+<aside class="sidebar-drawer" id="sidebarDrawer">
+    <div class="drawer-header">
+        <div class="brand-logo">Navigation</div>
+        <button class="drawer-close" onclick="toggleDrawer(false)">&times;</button>
+    </div>
+    <nav class="drawer-links">
+        <a href="#" class="drawer-item" onclick="toggleDrawer(false)">Marketplace</a>
+        <a href="#" class="drawer-item" onclick="toggleDrawer(false); openAuthModal('login')">Sign In Portal</a>
+        <a href="#" class="drawer-item" onclick="toggleDrawer(false); openAuthModal('register')">Become a Vendor</a>
+    </nav>
+</aside>
+
+<div class="main-wrapper">
+    <main class="hero-section">
+        <span class="badge">Next-Gen Marketplace Architecture</span>
+        <h1 class="hero-title">Your On-Demand Service Marketplace</h1>
+        <p class="hero-subtitle">Connect instantly with certified professional vendors or request local repair assistance directly through our secure interface ecosystem.</p>
+        
+        <div class="cta-group">
+            <button class="btn-primary" onclick="openAuthModal('register')">Get Started</button>
+            <button class="btn-secondary" onclick="openAuthModal('login')">Sign In</button>
+        </div>
+    </main>
+</div>
+
+<div class="modal-overlay" id="authModal" onclick="closeAuthModalViaOverlay(event)">
+    <div class="login-container">
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+        
+        <div class="tabs">
+            <div class="tab" id="loginTab" onclick="switchTab('login')">Sign In</div>
+            <div class="tab" id="registerTab" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Access your account dashboard profile</p>
+            
+            <div class="form-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="loginPassword" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword')">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+            
+            <div id="regStep1">
+                <h2>Create Account</h2>
+                <p class="subtitle">Set up your credentials profile</p>
+
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPassword" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('regPassword')">
+                                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regConfirmPassword" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('regConfirmPassword')">
+                                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Choose Account Type:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="role" value="customer" onclick="goToStep2('customer')"> Customer
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="role" value="vendor" onclick="goToStep2('vendor')"> Vendor
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="regStep2" class="hidden">
+                <h2>Profile Setup</h2>
+                <p class="subtitle" id="step2Subtitle">Provide your profile details</p>
+                
+                <div id="customerFields" class="hidden">
+                    <div class="form-group">
+                        <label for="custAddress">Home Delivery Address</label>
+                        <input type="text" id="custAddress" placeholder="e.g. 123 Main St, Sector F">
+                    </div>
+                </div>
+
+                <div id="vendorFields" class="hidden">
+                    <div class="form-group">
+                        <label for="vendorTeam">Operational Team Size</label>
+                        <input type="number" id="vendorTeam" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="vendorTime">Operating Availability Hours</label>
+                        <input type="text" id="vendorTime" placeholder="e.g. 9 AM - 6 PM">
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="goBackToStep1()">Back</button>
+                    <button type="submit" class="btn-primary">Register Account</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="apiMessage" class="message hidden"></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:8000/api";
+
+    // Drawer Engine Menu Controls
+    function toggleDrawer(open) {
+        const drawer = document.getElementById('sidebarDrawer');
+        const overlay = document.getElementById('drawerOverlay');
+        if (open) { drawer.classList.add('open'); overlay.classList.add('open'); } 
+        else { drawer.classList.remove('open'); overlay.classList.remove('open'); }
+    }
+
+    // Modal Visibility Systems
+    function openAuthModal(mode) {
+        document.getElementById('authModal').classList.add('open');
+        switchTab(mode);
+    }
+
+    function closeAuthModal() {
+        document.getElementById('authModal').classList.remove('open');
+        hideMessage();
+    }
+
+    function closeAuthModalViaOverlay(e) {
+        if (e.target.id === 'authModal') closeAuthModal();
+    }
+
+    // Dynamic Password Peek Vector Worker
+    function togglePasswordVisibility(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (field.type === "password") {
+            field.type = "text";
+        } else {
+            field.type = "password";
+        }
+    }
+
+    // Step Operations Navigation Managers
+    function goToStep2(role) {
+        const uname = document.getElementById('regUsername').value;
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPassword').value;
+        const conPass = document.getElementById('regConfirmPassword').value;
+
+        if(!uname || !email || !pass || !conPass) {
+            alert("Please fill out all identity credentials before choosing account type.");
+            const checkedRadio = document.querySelector('input[name="role"]:checked');
+            if (checkedRadio) checkedRadio.checked = false;
+            return;
+        }
+
+        document.getElementById('regStep1').classList.add('hidden');
+        document.getElementById('regStep2').classList.remove('hidden');
+
+        const custFields = document.getElementById('customerFields');
+        const vendFields = document.getElementById('vendorFields');
+        const sub = document.getElementById('step2Subtitle');
+
+        if (role === 'customer') {
+            custFields.classList.remove('hidden');
+            vendFields.classList.add('hidden');
+            sub.innerText = "Complete your customer profile account details";
+        } else {
+            vendFields.classList.remove('hidden');
+            custFields.classList.add('hidden');
+            sub.innerText = "Provide your operational professional business metrics";
+        }
+    }
+
+    function goBackToStep1() {
+        document.getElementById('regStep1').classList.remove('hidden');
+        document.getElementById('regStep2').classList.add('hidden');
+        const checkedRadio = document.querySelector('input[name="role"]:checked');
+        if (checkedRadio) checkedRadio.checked = false;
+    }
+
+    function switchTab(mode) {
+        hideMessage();
+        goBackToStep1();
+
+        if (mode === 'login') {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('registerTab').classList.remove('active');
+        } else {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('registerTab').classList.add('active');
+        }
+    }
+
+    // --- DJANGO REST FRAMEWORK INTEGRATION ENGINES ---
+
+    async function handleLogin(e) {
+        e.preventDefault(); hideMessage();
+        const username = document.getElementById('loginUsername').value;
+        const password = document.getElementById('loginPassword').value;
+
+        try {
+            const response = await fetch(`${API_BASE}/login/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                localStorage.setItem('access_token', data.access);
+                localStorage.setItem('refresh_token', data.refresh);
+                showMessage(`Login verified successfully! Welcome ${data.username}`, true);
+            } else { showMessage(data.detail || "Authentication credentials mismatch.", false); }
+        } catch (error) { showMessage("Django service engine unreachable.", false); }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault(); hideMessage();
+
+        const username = document.getElementById('regUsername').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const confirm_password = document.getElementById('regConfirmPassword').value;
+        const role = document.querySelector('input[name="role"]:checked').value;
+
+        if (password !== confirm_password) {
+            showMessage("Constraint Mismatch: Passwords do not match.", false);
+            return;
+        }
+
+        const payload = {
+            username, email, password, confirm_password,
+            is_customer: role === 'customer', is_vendor: role === 'vendor',
+            extra_details: {}
+        };
+
+        if (role === 'customer') {
+            payload.extra_details.address = document.getElementById('custAddress').value;
+        } else {
+            payload.extra_details.team_size = parseInt(document.getElementById('vendorTeam').value) || 1;
+            payload.extra_details.working_time = document.getElementById('vendorTime').value || "9 AM - 5 PM";
+            payload.extra_details.working_days = "Mon-Fri"; payload.extra_details.status = "active";
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/users/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (response.ok) {
+                showMessage("Account parsed successfully! Launching Sign-In view context...", true);
+                
+                // Clear out form fields entirely across all hidden step contexts
+                document.getElementById('registerForm').reset();
+                
+                // Switch back to Login component panel space after timeout grace period
+                setTimeout(() => switchTab('login'), 1500);
+            } else {
+                let errorMsg = "Fields validation execution failed.";
+                if (typeof data === 'object') { errorMsg = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join(' | '); }
+                showMessage(errorMsg, false);
+            }
+        } catch (error) { showMessage("Network transaction exception running save route.", false); }
+    }
+
+    function showMessage(text, isSuccess) {
+        const msgDiv = document.getElementById('apiMessage'); msgDiv.innerText = text;
+        msgDiv.className = `message ${isSuccess ? 'success' : 'error'}`; msgDiv.classList.remove('hidden');
+    }
+    function hideMessage() { document.getElementById('apiMessage').classList.add('hidden'); }
+</script>
+</body>
+</html>
